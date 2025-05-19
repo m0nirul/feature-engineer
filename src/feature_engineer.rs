@@ -1,20 +1,12 @@
-use serde::{Deserialize, Serialize};
-use serde_json::Result;
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct FeatureEngineer {
-	// Add fields here
+pub trait FeatureGenerator {
+    fn generate(&self, data: &[f64]) -> Vec<f64>;
 }
 
-impl FeatureEngineer {
-	pub fn new() -> Self {
-		FeatureEngineer {
-			// Initialize fields here
-		}
-	}
+pub struct BasicFeatureGenerator;
 
-	pub fn generate_features(&self) -> Result<String> {
-		// Implement feature generation logic here
-		Ok("Features generated".to_string())
-	}
+impl FeatureGenerator for BasicFeatureGenerator {
+    fn generate(&self, data: &[f64]) -> Vec<f64> {
+        // Placeholder implementation
+        data.to_vec()
+    }
 }
