@@ -1,12 +1,17 @@
-pub trait FeatureGenerator {
-    fn generate(&self, data: &[f64]) -> Vec<f64>;
+pub struct FeatureEngineer {
+    // Add fields for configuration
 }
 
-pub struct BasicFeatureGenerator;
+impl FeatureEngineer {
+    pub fn new() -> Self {
+        FeatureEngineer {
+            // Initialize fields
+        }
+    }
 
-impl FeatureGenerator for BasicFeatureGenerator {
-    fn generate(&self, data: &[f64]) -> Vec<f64> {
-        // Placeholder implementation
-        data.to_vec()
+    pub fn generate_features(&self, data: &Vec<f64>) -> Vec<f64> {
+        // Placeholder for feature generation logic
+        // Example: preprocessing::preprocess_data(data);
+        vec![1.0, 2.0, 3.0]
     }
 }
