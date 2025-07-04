@@ -1,7 +1,24 @@
-pub fn normalize(data: &mut Vec<f64>) {
-    let mean = data.iter().sum::<f64>() / data.len() as f64;
-    let std_dev = (data.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / data.len() as f64).sqrt();
-    for x in data.iter_mut() {
-        *x = (*x - mean) / std_dev;
+use crate::preprocessing::Scaler;
+
+pub struct MinMaxScaler {
+    min: f64,
+    max: f64,
+}
+
+impl MinMaxScaler {
+    pub fn new(min: f64, max: f64) -> Self {
+        Self { min, max }
+    }
+
+    pub fn scale(&self, value: f64) -> f64 {
+        (value - self.min) / (self.max - self.min)
+    }
+}
+
+impl Scaler for MinMaxScaler {
+    fn fit_transform(&self, data: &mut [f64]) {
+        for value in data.iter_mut() {
+            *value = self.scale(*value);
+        }
     }
 }
