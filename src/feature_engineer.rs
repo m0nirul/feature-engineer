@@ -1,17 +1,25 @@
+use crate::preprocessing::scaling::Scaler;
+use crate::preprocessing::encoding::Encoder;
+use crate::preprocessing::scaling::PolynomialFeatureGenerator;
+
 pub struct FeatureEngineer {
-    // Add fields for configuration
+    scaler: Scaler,
+    encoder: Encoder,
+    polynomial_generator: PolynomialFeatureGenerator,
 }
 
 impl FeatureEngineer {
     pub fn new() -> Self {
-        FeatureEngineer {
-            // Initialize fields
+        Self {
+            scaler: Scaler::new(),
+            encoder: Encoder::new(),
+            polynomial_generator: PolynomialFeatureGenerator::new(),
         }
     }
 
-    pub fn generate_features(&self, data: &Vec<f64>) -> Vec<f64> {
-        // Placeholder for feature generation logic
-        // Example: preprocessing::preprocess_data(data);
-        vec![1.0, 2.0, 3.0]
+    pub fn generate_features(&self, data: &[f64]) -> Vec<f64> {
+        let scaled_data = self.scaler.scale(data);
+        let encoded_data = self.encoder.encode(&scaled_data);
+        self.polynomial_generator.generate(&encoded_data)
     }
 }
