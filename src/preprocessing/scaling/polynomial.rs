@@ -1,19 +1,27 @@
-pub struct PolynomialFeatureGenerator {
+use crate::preprocessing::scaling::ScalerTrait;
+
+pub struct PolynomialScaler {
     degree: usize,
 }
 
-impl PolynomialFeatureGenerator {
-    pub fn new() -> Self {
-        Self { degree: 2 }
+impl PolynomialScaler {
+    pub fn new(degree: usize) -> Self {
+        PolynomialScaler { degree }
+    }
+}
+
+impl ScalerTrait for PolynomialScaler {
+    fn fit(&mut self, _data: &[f64]) -> Result<(), String> {
+        Ok(())
     }
 
-    pub fn generate(&self, data: &[f64]) -> Vec<f64> {
-        let mut features = Vec::new();
-        for &value in data {
-            for i in 0..=self.degree {
-                features.push(value.powi(i as i32))
+    fn transform(&self, data: &[f64]) -> Result<Vec<f64>, String> {
+        let mut transformed = vec![0.0; data.len() * self.degree];
+        for (i, &value) in data.iter().enumerate() {
+            for j in 0..self.degree {
+                transformed[i * self.degree + j] = value.powi(j as i32);
             }
         }
-        features
+        Ok(transformed)
     }
 }
