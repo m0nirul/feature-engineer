@@ -1,4 +1,4 @@
-use crate::preprocessing::scaling::traits::{Scaler, ScalingError};
+use crate::preprocessing::scaling::traits::ScalerTrait;
 
 pub struct StandardScaler {
     mean: f64,
@@ -6,26 +6,29 @@ pub struct StandardScaler {
 }
 
 impl StandardScaler {
-    pub fn new(mean: f64, std_dev: f64) -> Self {
-        if std_dev == 0.0 {
-            panic!("Standard deviation cannot be zero");
+    pub fn new() -> Self {
+        StandardScaler {
+            mean: 0.0,
+            std_dev: 1.0,
         }
-        StandardScaler { mean, std_dev }
     }
 }
 
-impl Scaler for StandardScaler {
-    fn scale(&self, value: f64) -> Result<f64, ScalingError> {
-        if self.std_dev == 0.0 {
-            return Err(ScalingError::DivisionByZero);
+impl ScalerTrait for StandardScaler {
+    fn fit(&mut self, data: &[f64]) -> Result<(), String> {
+        if data.is_empty() {
+            return Err("Data is empty".to_string());
         }
-        Ok((value - self.mean) / self.std_dev)
+        let sum: f64 = data.iter().sum();
+        self.mean = sum / data.len() as f64;
+        let variance: f64 = data.iter().map(|&x| (x - self.mean).powi(2)).sum::<f64>() / data.len() as f64;
+        self.std_dev = variance.sqrt();
+        Ok(())
     }
-
-    fn inverse_scale(&self, value: f64) -> Result<f64, ScalingError> {
+    fn transform(&self, data: &[f64]) -> Result<Vec<f64>, String> {
         if self.std_dev == 0.0 {
-            return Err(ScalingError::DivisionByZero);
+            return Err("Standard deviation is zero".to_string());
         }
-        Ok(value * self.std_dev + self.mean)
+        Ok(data.iter().map(|&x| (x - self.mean) / self.std_dev).collect())
     }
 }

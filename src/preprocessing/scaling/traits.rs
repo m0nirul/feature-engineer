@@ -1,30 +1,10 @@
-use std::error::Error;
+use crate::preprocessing::scaling::Scaler;
 
-enum ScalingError {
-    InvalidInput,
-    DivisionByZero,
-    Unknown
-}
-
-impl std::fmt::Display for ScalingError {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match *self {
-            ScalingError::InvalidInput => write!(f, "Invalid input provided for scaling"),
-            ScalingError::DivisionByZero => write!(f, "Division by zero encountered during scaling"),
-            ScalingError::Unknown => write!(f, "An unknown error occurred during scaling"),
-        }
+pub trait ScalerTrait {
+    fn fit(&mut self, data: &[f64]) -> Result<(), String>;
+    fn transform(&self, data: &[f64]) -> Result<Vec<f64>, String>;
+    fn fit_transform(&mut self, data: &[f64]) -> Result<Vec<f64>, String> {
+        self.fit(data)?;
+        self.transform(data)
     }
-}
-
-impl std::fmt::Debug for ScalingError {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{}", self)
-    }
-}
-
-impl Error for ScalingError {}
-
-pub trait Scaler {
-    fn scale(&self, value: f64) -> Result<f64, ScalingError>;
-    fn inverse_scale(&self, value: f64) -> Result<f64, ScalingError>;
 }
