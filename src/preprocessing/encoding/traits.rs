@@ -1,10 +1,31 @@
-use std::fmt::Debug;
+use std::error::Error;
+use std::fmt;
 
-pub trait Encoder: Debug {
-    fn encode(&self, value: &str) -> Vec<f64>;
-    fn decode(&self, encoded: &[f64]) -> Option<String>;
+pub trait Encoder {
+    fn encode(&self, input: &str) -> Result<String, EncodingError>;
 }
 
-pub trait EncoderBuilder: Debug {
-    fn build(&self) -> Box<dyn Encoder>;
+#[derive(Debug)]
+pub struct EncodingError {
+    details: String,
+}
+
+impl EncodingError {
+    fn new(msg: &str) -> EncodingError {
+        EncodingError {
+            details: msg.to_string(),
+        }
+    }
+}
+
+impl fmt::Display for EncodingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.details)
+    }
+}
+
+impl Error for EncodingError {
+    fn description(&self) -> &str {
+        &self.details
+    }
 }
