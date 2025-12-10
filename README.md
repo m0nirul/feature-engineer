@@ -7,30 +7,53 @@ A Rust library for automated feature engineering in machine learning.
 - Customizable transformations
 - Integration with popular ML libraries
 
-## Preprocessing
-### Scaling
-- **Min-Max Scaling**: Scales features to a fixed range, usually 0 to 1.
-- **Standard Scaling**: Standardizes features to have a mean of 0 and a standard deviation of 1.
-- **Polynomial Scaling**: Transforms features to a polynomial space.
+## Installation
+Add the following to your Cargo.toml:
 
-### Encoding
-- **Binary Encoding**: Encodes categorical variables into binary codes.
-- **One-Hot Encoding**: Encodes categorical variables into a binary matrix.
-- **Ordinal Encoding**: Encodes categorical variables into ordinal integers.
+```toml
+[dependencies]
+feature-engineer = "0.1.0"
+```
 
 ## Usage
 ```rust
-use feature_engineer::preprocessing::scaling::MinMaxScaler;
+use feature_engineer::FeatureEngineer;
+use feature_engineer::preprocessing::scaling::StandardScaler;
 use feature_engineer::preprocessing::encoding::OneHotEncoder;
 
-let data = vec![1.0, 2.0, 3.0];
-let scaler = MinMaxScaler::new();
-let scaled_data = scaler.fit_transform(&data);
-
-let categories = vec!['a', 'b', 'a'];
-let encoder = OneHotEncoder::new();
-let encoded_data = encoder.fit_transform(&categories);
+fn main() {
+    let mut fe = FeatureEngineer::new();
+    fe.add_scaler(StandardScaler::new());
+    fe.add_encoder(OneHotEncoder::new());
+    let features = fe.fit_transform(&data);
+    // Use features in your ML model
+}
 ```
 
-## Contributing
-Please open an issue or submit a pull request for any contributions.
+## API Documentation
+
+### FeatureEngineer
+- `new() -> FeatureEngineer`
+  Creates a new FeatureEngineer instance.
+- `add_scaler(scaler: Box<dyn ScalerTrait>) -> &mut Self`
+  Adds a scaler to the feature engineering pipeline.
+- `add_encoder(encoder: Box<dyn EncoderTrait>) -> &mut Self`
+  Adds an encoder to the feature engineering pipeline.
+- `fit_transform(data: &DataFrame) -> DataFrame`
+  Fits the feature engineering pipeline to the data and transforms it.
+
+### Scalers
+- `StandardScaler`
+  Standardizes features by removing the mean and scaling to unit variance.
+- `MinMaxScaler`
+  Transforms features by scaling each feature to a given range.
+- `PolynomialScaler`
+  Transforms features by adding polynomial features.
+
+### Encoders
+- `OneHotEncoder`
+  Converts categorical features to one-hot encoded features.
+- `BinaryEncoder`
+  Converts categorical features to binary encoded features.
+- `OrdinalEncoder`
+  Converts categorical features to ordinal encoded features.
